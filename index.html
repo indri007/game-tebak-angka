@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tebak Angka — Game</title>
+  <style>
+    :root{--bg:#0f1720;--card:#0b1220;--accent:#22c55e;--muted:#94a3b8;--danger:#ef4444}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#071026 0%, #071724 100%);color:#e6eef8;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:520px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);padding:28px;border-radius:12px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    h1{margin:0 0 8px;font-size:20px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    .row{display:flex;gap:8px;margin-bottom:12px}
+    input[type=number]{flex:1;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;font-size:16px}
+    button{padding:12px 14px;border-radius:8px;border:0;background:var(--accent);color:#052217;font-weight:600;cursor:pointer}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .feedback{min-height:36px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;gap:10px}
+    .muted{color:var(--muted);font-size:14px}
+    .meta{display:flex;gap:12px;margin-top:12px;align-items:center}
+    .chip{background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:999px;font-size:13px}
+    .tries{margin-left:auto}
+    footer{margin-top:16px;color:var(--muted);font-size:13px}
+    @media (max-width:420px){.card{padding:18px}button{padding:10px}}  
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Tebak Angka</h1>
+    <p class="lead">Tebak angka antara <strong>1</strong> sampai <strong>100</strong>. Saya akan memberi tahu apakah tebakanmu terlalu tinggi atau terlalu rendah.</p>
+
+    <div class="row">
+      <input id="guessInput" type="number" min="1" max="100" step="1" placeholder="Masukkan angka (1-100)" aria-label="Tebakan" />
+      <button id="guessBtn">Tebak</button>
+      <button id="restartBtn" class="secondary">Ulang</button>
+    </div>
+
+  <div class="feedback" id="feedback" aria-live="polite" role="status">Mulai dengan menebak angka.</div>
+
+    <div class="meta">
+      <div class="chip" id="rangeInfo">Rentang: 1 — 100</div>
+      <div class="chip tries" id="attempts">Percobaan: 0</div>
+    </div>
+  <script>
+  (function(){
+    const min = 1, max = 100;
+    let secret = null;
+    let attempts = 0;
+    const guessInput = document.getElementById('guessInput');
+    const guessBtn = document.getElementById('guessBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const feedback = document.getElementById('feedback');
+    const attemptsEl = document.getElementById('attempts');
+    const rangeInfo = document.getElementById('rangeInfo');
+
+    function rand(a,b){ return Math.floor(Math.random()*(b-a+1)) + a }
+
+    function startNew(){
+      secret = rand(min,max);
+      attempts = 0;
+      attemptsEl.textContent = 'Percobaan: 0';
+      feedback.textContent = 'Game dimulai — masukkan tebakanmu!';
+      guessInput.value = '';
+      guessInput.disabled = false;
+      guessBtn.disabled = false;
+      rangeInfo.textContent = `Rentang: ${min} — ${max}`;
+      // debug: console.log('Secret (debug):', secret);
+    }
+
+    function endWin(){
+      guessInput.disabled = true;
+      guessBtn.disabled = true;
+    }
+
+    function handleGuess(){
+      // treat as integer
+      const raw = guessInput.value;
+      if (!raw){
+        feedback.textContent = 'Masukkan angka antara 1 dan 100.';
+        return;
+      }
+      const v = Number(raw);
+      if (!Number.isInteger(v)){
+        feedback.textContent = 'Harap masukkan bilangan bulat (tanpa koma).';
+        return;
+      }
+      if (Number.isNaN(v)){
+        feedback.textContent = 'Masukkan angka yang valid antara 1 dan 100.';
+        return;
+      }
+      if (v < min || v > max){
+        feedback.textContent = `Angka harus diantara ${min} dan ${max}.`;
+        return;
+      }
+
+      attempts += 1;
+      attemptsEl.textContent = `Percobaan: ${attempts}`;
+
+      if (v === secret){
+        feedback.innerHTML = `Selamat! Tebakan tepat 🎉 — Angka adalah <strong>${secret}</strong>. Kamu butuh ${attempts} percobaan.`;
+        endWin();
+      } else if (v < secret){
+        feedback.textContent = 'Terlalu rendah — coba angka yang lebih besar.';
+      } else {
+        feedback.textContent = 'Terlalu tinggi — coba angka yang lebih kecil.';
+      }
+    }
+
+    guessBtn.addEventListener('click', handleGuess);
+    restartBtn.addEventListener('click', startNew);
+    guessInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') handleGuess(); });
+    // Start on load
+    startNew();
+  })();
+  </script>
+</body>
+</html>
